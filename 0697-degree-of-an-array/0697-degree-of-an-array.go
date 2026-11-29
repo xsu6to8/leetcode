@@ -10,6 +10,9 @@ func findShortestSubArray(nums []int) int {
     startIdx := make(map[int]int)
     lastIdx := make(map[int]int)
     cntEach := make(map[int]int)
+
+    cntMax := 0
+    minGap := math.MaxInt
     for i, v := range nums {
         if _, ok := cntEach[v]; !ok {
             cntEach[v] = 1
@@ -19,24 +22,15 @@ func findShortestSubArray(nums []int) int {
             cntEach[v]++
             lastIdx[v] = i
         }
-    }
 
-    cntMax := 0
-    var maxValues []int
-    for key, value := range cntEach {
-        if value > cntMax {
-            maxValues = maxValues[:0]
-            maxValues = append(maxValues, key)
-            cntMax = value
-        } else if value == cntMax {
-            maxValues = append(maxValues, key)
+        if cntEach[v] > cntMax {
+            currGap := lastIdx[v] - startIdx[v] + 1
+            minGap = currGap
+            cntMax = cntEach[v]
+        } else if cntEach[v] == cntMax {
+            currGap := lastIdx[v] - startIdx[v] + 1
+            minGap = min(minGap, currGap)
         }
-    }
-
-    minGap := math.MaxInt
-    for _, v := range maxValues {
-        currGap := lastIdx[v] - startIdx[v] + 1
-        minGap = min(minGap, currGap)
     }
 
     return minGap
